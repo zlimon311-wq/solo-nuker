@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SOLO KEYS — Admin Console</title>
+<style>
+:root{--sky:#38bdf8;--sky2:#0ea5e9;--glass:rgba(255,255,255,.055);--stroke:rgba(56,189,248,.22);--ink:#e6f6ff;--dim:#7fb3cc;--ok:#34d399;--bad:#fb7185}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#03121b;color:var(--ink);min-height:100vh;padding:16px 14px 70px;
+background-image:radial-gradient(700px 430px at 10% -10%,rgba(56,189,248,.22),transparent 65%),radial-gradient(620px 420px at 96% 4%,rgba(14,165,233,.18),transparent 62%);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto}
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:26px;padding:18px;backdrop-filter:blur(16px);margin-bottom:14px;box-shadow:0 18px 50px -28px rgba(56,189,248,.5)}
+h1{font-size:20px;letter-spacing:3px}
+.byline{font-size:11.5px;color:var(--dim);margin-top:3px}
+.byline b{color:var(--sky)}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.idbox{display:flex;gap:12px;align-items:center}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:#04222f;background:linear-gradient(140deg,#7dd3fc,#0ea5e9 70%);border:2px solid rgba(255,255,255,.35);box-shadow:0 0 0 5px rgba(56,189,248,.12)}
+label{font-size:11px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;display:block;margin:0 0 6px 4px}
+input,select{width:100%;padding:13px 15px;border-radius:16px;border:1px solid var(--stroke);background:rgba(0,0,0,.32);color:var(--ink);font-size:13px;font-family:inherit;outline:none}
+input:focus,select:focus{border-color:var(--sky)}
+.btn{border:1px solid var(--stroke);background:rgba(255,255,255,.05);color:var(--ink);padding:13px;border-radius:18px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:hover{background:rgba(56,189,248,.16);border-color:var(--sky)}
+.btn.primary{background:linear-gradient(135deg,#7dd3fc,#0284c7);color:#03121b;border:none}
+.btn:disabled{opacity:.45}
+.row{display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:end}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat{background:rgba(0,0,0,.3);border:1px solid rgba(56,189,248,.14);border-radius:16px;padding:11px 6px}
+.stat b{display:block;font-size:18px;color:var(--sky)}
+.stat span{font-size:10px;color:var(--dim);letter-spacing:.6px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:ui-monospace,monospace;font-size:11.5px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.3);margin-bottom:6px;border:1px solid rgba(56,189,248,.12);flex-wrap:wrap}
+.krow b{color:var(--sky);letter-spacing:.5px}
+.mini{padding:5px 10px;font-size:10.5px;border-radius:999px;border:1px solid var(--stroke);background:rgba(56,189,248,.12);color:var(--sky);cursor:pointer;font-weight:700}
+.mini.red{color:var(--bad);border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.1)}
+.hint{font-size:11px;color:var(--dim);margin-top:8px;line-height:1.55}
+.msg{font-size:12px;margin-top:9px;min-height:15px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.sky{color:var(--sky)}
+.hidden{display:none!important}
+#out{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;line-height:1.8;margin-top:10px;color:var(--sky)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <div class="top">
+      <div class="idbox">
+        <div class="avatar">SV</div>
+        <div>
+          <h1>KEY CONSOLE</h1>
+          <div class="byline">Product by <b>Solo Verse</b> · Creator <b>Solo Lui</b></div>
+        </div>
+      </div>
+      <button class="mini" id="lockBtn">LOCK</button>
+    </div>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><b id="sTotal">–</b><span>TOTAL</span></div>
+      <div class="stat"><b id="sActive">–</b><span>ACTIVE</span></div>
+      <div class="stat"><b id="sOnline">–</b><span>ONLINE</span></div>
+      <div class="stat"><b id="sDead">–</b><span>DEAD</span></div>
+    </div>
+  </div>
+
+  <!-- LOCK -->
+  <div class="card" id="lockCard">
+    <label>Admin Secret</label>
+    <input id="secretIn" type="password" placeholder="worker-এর ADMIN_SECRET" autocomplete="off">
+    <button class="btn primary" id="unlockBtn" style="width:100%;margin-top:10px">UNLOCK</button>
+    <div class="msg" id="lockMsg"></div>
+    <div class="hint">Secret শুধু তোমার ব্রাউজারে সেভ থাকে, কোডে নেই।</div>
+  </div>
+
+  <!-- GEN -->
+  <div class="card hidden" id="genCard">
+    <label>Generate Key</label>
+    <div class="row">
+      <select id="genDays">
+        <option value="1">1 Day</option>
+        <option value="7" selected>7 Days</option>
+        <option value="30">30 Days</option>
+      </select>
+      <input id="genQty" type="number" value="1" min="1" max="50">
+    </div>
+    <button class="btn primary" id="genBtn" style="width:100%;margin-top:10px">GENERATE</button>
+    <div id="out"></div>
+    <div class="hint">প্রতিটা key এক ডিভাইসে লক হয়। ভুল ডিভাইসে গেলে RESET চাপো।</div>
+  </div>
+
+  <!-- LIST -->
+  <div class="card hidden" id="listCard">
+    <div class="top">
+      <label style="margin:0">All Keys</label>
+      <button class="mini" id="refreshBtn">REFRESH</button>
+    </div>
+    <div id="keyList" style="margin-top:10px"></div>
+  </div>
+
+</div>
+
+<script>
+const API_BASE = 'https://YOUR-WORKER.workers.dev';   /* <-- worker URL বসাও */
+const $ = i => document.getElementById(i);
+let SECRET = localStorage.getItem('sv_admin') || '';
+
+const H = () => ({ 'Content-Type': 'application/json', 'x-admin': SECRET });
+const msg = (el, t, c) => { el.textContent = t; el.className = 'msg ' + c; };
+
+async function unlock() {
+  SECRET = $('secretIn').value.trim();
+  if (!SECRET) return msg($('lockMsg'), 'Secret দাও', 'bad');
+  $('unlockBtn').disabled = true;
+  try {
+    const r = await fetch(API_BASE + '/api/admin/list', { headers: H() });
+    if (r.status === 401) return msg($('lockMsg'), 'ভুল secret', 'bad');
+    const d = await r.json();
+    localStorage.setItem('sv_admin', SECRET);
+    $('lockCard').classList.add('hidden');
+    $('genCard').classList.remove('hidden');
+    $('listCard').classList.remove('hidden');
+    render(d.keys || []);
+    loadStats();
+  } catch { msg($('lockMsg'), 'Worker unreachable — API_BASE চেক করো', 'bad'); }
+  finally { $('unlockBtn').disabled = false; }
+}
+
+function lock() {
+  SECRET = '';
+  localStorage.removeItem('sv_admin');
+  $('lockCard').classList.remove('hidden');
+  $('genCard').classList.add('hidden');
+  $('listCard').classList.add('hidden');
+  $('out').innerHTML = '';
+  $('secretIn').value = '';
+}
+
+async function loadStats() {
+  try {
+    const d = await (await fetch(API_BASE + '/api/admin/list', { headers: H() })).json();
+    const k = d.keys || [];
+    const now = Date.now();
+    $('sTotal').textContent = k.length;
+    $('sActive').textContent = k.filter(x => !x.revoked && x.expires > now).length;
+    $('sOnline').textContent = k.filter(x => now - x.lastSeen < 120000).length;
+    $('sDead').textContent = k.filter(x => x.revoked || x.expires <= now).length;
+  } catch {}
+}
+
+function render(keys) {
+  $('keyList').innerHTML = keys.map(k => {
+    const dead = k.revoked || k.daysLeft <= 0;
+    const state = k.revoked ? 'REVOKED' : k.daysLeft <= 0 ? 'EXPIRED' : k.daysLeft + 'd left';
+    return `<div class="krow">
+      <span><b>${k.key}</b><br><span style="color:var(--dim)">${state} · ${k.device ? 'dev ' + k.device : 'no device'}</span></span>
+      <span style="display:flex;gap:5px">
+        <button class="mini" data-copy="${k.key}">COPY</button>
+        <button class="mini" data-reset="${k.key}">RESET</button>
+        ${dead ? '' : `<button class="mini red" data-rev="${k.key}">REVOKE</button>`}
+        <button class="mini red" data-del="${k.key}">DEL</button>
+      </span>
+    </div>`;
+  }).join('') || '<div class="hint">কোনো key নেই</div>';
+}
+
+async function loadList() {
+  try {
+    const d = await (await fetch(API_BASE + '/api/admin/list', { headers: H() })).json();
+    render(d.keys || []);
+    loadStats();
+  } catch {}
+}
+
+async function gen() {
+  const days = +$('genDays').value, amount = +$('genQty').value;
+  $('genBtn').disabled = true;
+  try {
+    const r = await fetch(API_BASE + '/api/admin/gen', { method: 'POST', headers: H(), body: JSON.stringify({ days, amount }) });
+    const d = await r.json();
+    if (!d.ok) { $('out').textContent = d.error || 'Failed'; return; }
+    $('out').innerHTML = d.keys.map(k => k.key).join('<br>');
+    loadList();
+  } catch { $('out').textContent = 'Error'; }
+  finally { $('genBtn').disabled = false; }
+}
+
+async function act(path, key) {
+  await fetch(API_BASE + path, { method: 'POST', headers: H(), body: JSON.stringify({ key }) });
+  loadList();
+}
+
+$('unlockBtn').onclick = unlock;
+$('secretIn').onkeydown = e => { if (e.key === 'Enter') unlock(); };
+$('lockBtn').onclick = lock;
+$('genBtn').onclick = gen;
+$('refreshBtn').onclick = loadList;
+$('keyList').onclick = e => {
+  const t = e.target;
+  if (t.dataset.copy) { navigator.clipboard.writeText(t.dataset.copy); t.textContent = 'OK'; }
+  if (t.dataset.rev) act('/api/admin/revoke', t.dataset.rev);
+  if (t.dataset.del) act('/api/admin/del', t.dataset.del);
+  if (t.dataset.reset) act('/api/admin/reset', t.dataset.reset);
+};
+
+if (SECRET) { $('secretIn').value = SECRET; unlock(); }
+setInterval(() => { if (SECRET) loadStats(); }, 30000);
+</script>
+</body>
+</html>
